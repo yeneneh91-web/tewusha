@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tewusha: Sign in</title>
+<style>
+  :root { --ink:#101318; --panel:#1A1F26; --paper:#F4F1EA; --mute:#B7BEC8; --tape:#FFC400; --line:#3A424D; color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--ink); color:var(--paper); font:17px/1.55 "Segoe UI","Noto Sans Ethiopic","Nyala",system-ui,sans-serif; display:flex; flex-direction:column; }
+  .display { font-family:"Barlow Condensed","Arial Narrow","Noto Sans Ethiopic",sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; margin:0; }
+  :focus-visible { outline:3px solid var(--tape); outline-offset:3px; }
+  .hazard { height:14px; background:repeating-linear-gradient(-45deg,var(--tape) 0 22px,var(--ink) 22px 44px); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; gap:12px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; font-size:34px; text-decoration:none; color:inherit; }
+  .logo { width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; background:var(--tape); color:var(--ink); font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:30px; border-radius:6px; }
+  .langs { display:flex; border:2px solid var(--paper); border-radius:4px; overflow:hidden; }
+  .langs button { border:0; background:none; color:var(--paper); padding:8px 12px; cursor:pointer; font:inherit; font-size:14px; min-height:40px; font-weight:700; }
+  .langs button[aria-pressed="true"] { background:var(--tape); color:var(--ink); }
+  main { flex:1; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { width:min(460px,100%); background:var(--panel); border:2px solid var(--line); border-radius:8px; padding:34px 28px; text-align:center; position:relative; }
+  .card::before { content:""; position:absolute; left:-2px; right:-2px; top:-2px; height:12px; background:repeating-linear-gradient(-45deg,var(--tape) 0 16px,var(--ink) 16px 32px); border-radius:8px 8px 0 0; }
+  h1 { font-size:52px; }
+  .lead { color:var(--mute); margin:12px 0 26px; }
+  .gbtn { display:inline-flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:54px; padding:12px 18px; background:#FFFFFF; color:#1F1F1F; border:1px solid #DADCE0; border-radius:4px; font:600 17px "Roboto","Segoe UI",system-ui,sans-serif; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .gbtn:hover { background:#F7F8F8; }
+  .gbtn:disabled { opacity:.6; cursor:wait; }
+  .gbtn svg { width:20px; height:20px; flex:0 0 auto; }
+  .msg { min-height:1.4em; margin-top:16px; color:var(--tape); font-weight:700; }
+  .note { font-size:14px; color:var(--mute); margin-top:18px; }
+  footer { text-align:center; color:var(--mute); font-size:14px; padding:20px; }
+</style>
+</head>
+<body>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<header>
+  <a class="brand display" href="index.html" aria-label="Tewusha home"><span class="logo" aria-hidden="true">T</span><span data-i18n="brand">ተዉሼ</span></a>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="am" aria-pressed="true">አማርኛ</button>
+    <button data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1 class="display" data-i18n="title"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <button class="gbtn" id="googleBtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span data-i18n="btn"></span>
+    </button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="note" data-i18n="note"></p>
+  </div>
+</main>
+
+<footer data-i18n="foot"></footer>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAsEOmk0ufPwDwaun66sJA_IB5VsFvsNvY",
+  authDomain: "rental-4afb7.firebaseapp.com",
+  projectId: "rental-4afb7",
+  storageBucket: "rental-4afb7.firebasestorage.app",
+  messagingSenderId: "471071647283",
+  appId: "1:471071647283:web:ede1ef226ce3f046b4e546"
+};
+
+const I18N = {
+  am: { brand: "ተዉሼ", title: "ይግቡ", lead: "ዕቃ ለመፈለግ ወይም ለመለጠፍ በGoogle መለያዎ ይግቡ።", btn: "በGoogle ይግቡ", note: "ከገቡ በኋላ ወደ መተግበሪያው ይወሰዳሉ።", foot: "ከመውሰድዎ በፊት ዕቃውን ይፈትሹ።", busy: "በመግባት ላይ…", failed: "መግባት አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።" },
+  en: { brand: "Tewusha", title: "Sign in", lead: "Sign in with your Google account to find or post materials.", btn: "Sign in with Google", note: "After you sign in, you'll go straight to the app.", foot: "Check equipment before you take it.", busy: "Signing in…", failed: "Could not sign in. Check your connection and try again." }
+};
+let lang = "am";
+const $ = (s) => document.querySelector(s);
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = I18N[lang][el.dataset.i18n]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-lang]");
+  if (b) { lang = b.dataset.lang; apply(); }
+});
+
+let auth = null, provider = null, signInWithPopup = null;
+try {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+  const au = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+  auth = au.getAuth(initializeApp(firebaseConfig));
+  provider = new au.GoogleAuthProvider();
+  signInWithPopup = au.signInWithRedirect;
+  au.setPersistence(auth, au.browserLocalPersistence).catch(() => {});
+  au.onAuthStateChanged(auth, (u) => { if (u) window.location.href = "tewusha_app.html"; });
+  au.getRedirectResult(auth).then(r => { if (r) window.location.href = "tewusha_app.html"; }).catch(() => {});
+} catch (e) { console.warn("Firebase could not load", e); }
+
+$("#googleBtn").addEventListener("click", async () => {
+  const msg = $("#msg");
+  msg.textContent = "";
+  if (!auth) { msg.textContent = I18N[lang].failed; return; }
+  const btn = $("#googleBtn");
+  btn.disabled = true; msg.textContent = I18N[lang].busy;
+  try {
+    await signInWithPopup(auth, provider);
+    window.location.href = "tewusha_app.html";
+  } catch (e) {
+    btn.disabled = false;
+    msg.textContent = I18N[lang].failed;
+  }
+});
+
+apply();
+</script>
+</body>
+</html>

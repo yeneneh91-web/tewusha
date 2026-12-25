@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tewusha</title>
+<style>
+  :root { --ink:#101318; --panel:#1A1F26; --paper:#F4F1EA; --mute:#B7BEC8; --tape:#FFC400; --line:#3A424D; --ok:#7CE38B; color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ink); color:var(--paper); font:17px/1.55 "Segoe UI","Noto Sans Ethiopic","Nyala",system-ui,sans-serif; min-height:100vh; }
+  .display { font-family:"Barlow Condensed","Arial Narrow","Noto Sans Ethiopic",sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; margin:0; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:3px solid var(--tape); outline-offset:2px; }
+  .hidden { display:none !important; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
+  header { position:relative; background:var(--ink); border-bottom:3px solid var(--tape); }
+  header::before { content:""; position:absolute; left:0; right:0; top:0; height:10px; background:repeating-linear-gradient(-45deg,var(--tape) 0 16px,var(--ink) 16px 32px); }
+  .bar { display:flex; align-items:center; justify-content:space-between; padding:24px 0 16px; gap:12px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; font-size:44px; }
+  .logo { width:50px; height:50px; display:inline-flex; align-items:center; justify-content:center; background:var(--tape); color:var(--ink); font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:34px; border-radius:6px; }
+  .right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; }
+  nav button { background:var(--panel); border:2px solid var(--line); border-bottom:6px solid var(--line); padding:14px 22px; cursor:pointer; color:var(--paper); font-weight:800; font-size:18px; text-transform:uppercase; border-radius:6px 6px 0 0; min-height:52px; }
+  nav button:hover { border-color:var(--tape); }
+  nav button[aria-current="page"] { background:var(--tape); color:var(--ink); border-color:var(--tape); border-bottom-color:var(--ink); }
+  .langs { display:flex; border:2px solid var(--paper); border-radius:4px; overflow:hidden; }
+  .langs button { border:0; background:none; padding:8px 12px; cursor:pointer; font-size:14px; min-height:40px; font-weight:700; }
+  .langs button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
+  .me { font-size:14px; color:var(--mute); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border-radius:4px; background:var(--tape); color:var(--ink); border:3px solid var(--tape); font-weight:800; cursor:pointer; text-decoration:none; text-transform:uppercase; letter-spacing:.03em; font-size:15px; }
+  .btn.ghost { background:transparent; color:var(--paper); border-color:var(--paper); }
+  .btn.small { min-height:36px; padding:6px 12px; font-size:14px; }
+  .btn.heart[aria-pressed="true"] { background:var(--tape); color:var(--ink); border-color:var(--tape); }
+  .hero { padding:30px 0 8px; }
+  .hero h1 { font-size:clamp(52px,10vw,110px); }
+  .hero h1::after { content:""; display:block; width:120px; height:10px; background:var(--tape); margin-top:10px; }
+  .search input { width:100%; padding:16px 18px; border:3px solid var(--paper); background:var(--panel); border-radius:4px; margin-top:22px; font-size:18px; font-weight:600; }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .chip { border:2px solid var(--paper); background:transparent; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:15px; font-weight:700; text-transform:uppercase; }
+  .chip[aria-pressed="true"] { background:var(--tape); color:var(--ink); border-color:var(--tape); }
+  .meta { color:var(--tape); font-size:15px; font-weight:700; text-transform:uppercase; min-height:1em; }
+  .alertbox { border:2px dashed var(--tape); padding:16px; border-radius:6px; margin:18px 0; }
+  .alertbox h3 { font-size:26px; margin:0 0 8px; color:var(--tape); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row input { flex:1 1 200px; padding:10px 12px; border:2px solid var(--line); background:var(--ink); border-radius:4px; }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .tag { border:2px solid var(--paper); padding:4px 10px; border-radius:4px; font-size:14px; font-weight:700; }
+  .ledger { display:grid; gap:18px; margin-top:14px; }
+  .post { display:grid; grid-template-columns:240px 1fr; gap:20px; padding:18px; background:var(--panel); border:2px solid var(--line); border-radius:6px; }
+  .post.rented .photo { opacity:.45; }
+  .photo img { width:100%; height:180px; object-fit:cover; border-radius:4px; border:2px solid var(--line); display:block; }
+  .nophoto { width:100%; height:180px; border:2px dashed var(--line); border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:14px; font-weight:700; text-transform:uppercase; }
+  .top { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+  .post h3 { font-size:32px; }
+  .price { font-family:"Barlow Condensed","Noto Sans Ethiopic",sans-serif; font-size:28px; font-weight:800; background:var(--tape); color:var(--ink); padding:2px 12px; border-radius:4px; white-space:nowrap; }
+  .price small { font-size:13px; font-weight:700; text-transform:uppercase; font-family:inherit; }
+  .post p { margin:8px 0; color:var(--mute); }
+  .status { font-weight:800; font-size:13px; border:2px solid currentColor; border-radius:4px; padding:2px 9px; text-transform:uppercase; }
+  .status.ok { color:var(--ok); }
+  .status.no { color:var(--mute); }
+  .owner { background:none; border:0; padding:0; color:var(--tape); font-weight:800; text-decoration:underline; cursor:pointer; font-size:16px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .panel { position:relative; background:var(--panel); border:2px solid var(--line); padding:28px; margin:24px 0; border-radius:6px; }
+  .panel::before { content:""; position:absolute; left:-2px; right:-2px; top:-2px; height:12px; background:repeating-linear-gradient(-45deg,var(--tape) 0 16px,var(--ink) 16px 32px); border-radius:6px 6px 0 0; }
+  .panel h2 { font-size:48px; margin-bottom:8px; }
+  .lead { color:var(--mute); margin:0 0 18px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0; }
+  .stat { border:2px solid var(--line); padding:14px; border-radius:6px; text-align:center; }
+  .stat b { display:block; font-family:"Barlow Condensed",sans-serif; font-size:40px; color:var(--tape); }
+  .stars { display:flex; gap:6px; margin:10px 0; }
+  .stars button { background:none; border:0; font-size:28px; cursor:pointer; color:var(--mute); }
+  .stars button[aria-pressed="true"] { color:var(--tape); }
+  .field { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .field label { font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
+  .field input[type="text"], .field input[type="number"], .field input[type="tel"], .field select, .field textarea { padding:12px 14px; border:2px solid var(--line); background:var(--ink); border-radius:4px; width:100%; font-size:16px; }
+  .field textarea { min-height:96px; resize:vertical; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px) { .grid2 { grid-template-columns:1fr; } .post { grid-template-columns:1fr; } .stats { grid-template-columns:1fr; } .brand { font-size:34px; } }
+  .previews { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .pv img { width:86px; height:86px; object-fit:cover; border-radius:4px; border:2px solid var(--tape); display:block; }
+  .err { color:var(--tape); font-weight:700; min-height:1.2em; margin:10px 0 0; }
+  footer { text-align:center; color:var(--mute); font-size:14px; padding:30px 0 40px; border-top:2px solid var(--line); margin-top:30px; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--tape); color:var(--ink); padding:14px 22px; border-radius:4px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90vw; z-index:10; font-weight:800; }
+  #toast.show { opacity:1; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand display"><span class="logo" aria-hidden="true">T</span><span data-i18n="brand"></span></div>
+    <div class="right">
+      <nav aria-label="Main">
+        <button data-tab="browse" data-i18n="navSee"></button>
+        <button data-tab="post" data-i18n="navPost"></button>
+        <button data-tab="saved" data-i18n="navSaved" class="hidden"></button>
+        <button data-tab="mine" data-i18n="navMine" class="hidden"></button>
+      </nav>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="am" aria-pressed="true">አማርኛ</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <span class="me" id="whoami"></span>
+      <button class="btn small ghost" id="authBtn" type="button"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="tab-browse">
+    <div class="hero">
+      <h1 class="display" data-i18n="heroTitle"></h1>
+      <div class="search"><input id="q" type="search" data-i18n-ph="searchPh" aria-label="Search"></div>
+      <div class="chips" id="cats" role="group" aria-label="Category"></div>
+    </div>
+
+    <div class="alertbox" id="alertBox">
+      <h3 class="display" data-i18n="alertTitle"></h3>
+      <p class="lead" data-i18n="alertLead"></p>
+      <div class="row">
+        <input id="alertWord" type="text" data-i18n-ph="alertPh" aria-label="Alert keyword">
+        <button class="btn" id="alertAdd" type="button" data-i18n="alertBtn"></button>
+      </div>
+      <div class="tags" id="alertTags"></div>
+    </div>
+
+    <div class="meta" id="resultMeta"></div>
+    <div class="ledger" id="ledger"></div>
+  </section>
+
+  <section id="tab-post" class="hidden">
+    <div class="panel">
+      <h2 class="display" data-i18n="postTitle"></h2>
+      <p class="lead" data-i18n="postLead"></p>
+      <p id="needSignin" class="hidden">
+        <span data-i18n="needSignin"></span>
+        <button class="btn" type="button" id="signinBtn2" data-i18n="signinBtn"></button>
+      </p>
+      <form id="postForm" novalidate class="hidden">
+        <div class="field">
+          <label for="pPhotos" data-i18n="lblPhotos"></label>
+          <input id="pPhotos" type="file" accept="image/*" multiple>
+          <div class="previews" id="pPreviews"></div>
+        </div>
+        <div class="field"><label for="pTitle" data-i18n="lblWhat"></label><input id="pTitle" type="text" maxlength="80"></div>
+        <div class="grid2">
+          <div class="field"><label for="pCat" data-i18n="lblCat"></label><select id="pCat"></select></div>
+          <div class="field"><label for="pPrice" data-i18n="lblPrice"></label><input id="pPrice" type="number" min="1" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="pPlace" data-i18n="lblPlace"></label><input id="pPlace" type="text" maxlength="60"></div>
+          <div class="field"><label for="pPhone" data-i18n="lblPhone"></label><input id="pPhone" type="tel" maxlength="20" inputmode="tel"></div>
+        </div>
+        <div class="field"><label for="pDesc" data-i18n="lblDesc"></label><textarea id="pDesc" maxlength="300"></textarea></div>
+        <button class="btn" type="submit" data-i18n="publish"></button>
+        <p class="err" id="postErr" role="alert"></p>
+        <button class="btn ghost small" type="button" id="diagBtn">Test connection</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-saved" class="hidden">
+    <div class="panel">
+      <h2 class="display" data-i18n="savedTitle"></h2>
+      <p class="lead" data-i18n="savedLead"></p>
+      <div class="ledger" id="savedList"></div>
+    </div>
+  </section>
+
+  <section id="tab-mine" class="hidden">
+    <div class="panel">
+      <h2 class="display" data-i18n="mineTitle"></h2>
+      <p class="lead" data-i18n="mineLead"></p>
+      <div class="ledger" id="mineList"></div>
+    </div>
+  </section>
+
+  <section id="tab-profile" class="hidden">
+    <div class="panel" id="profileBox"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="backBtn" data-i18n="back"></button></div>
+  </section>
+
+</main>
+
+<footer data-i18n="foot"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// Firebase settings for the "rental-4afb7" project. These are public web settings, safe in a web page.
+const firebaseConfig = {
+  apiKey: "AIzaSyAsEOmk0ufPwDwaun66sJA_IB5VsFvsNvY",
+  authDomain: "rental-4afb7.firebaseapp.com",
+  projectId: "rental-4afb7",
+  storageBucket: "rental-4afb7.firebasestorage.app",
+  messagingSenderId: "471071647283",
+  appId: "1:471071647283:web:ede1ef226ce3f046b4e546"
+};
+
+const MAX_PHOTOS = 6;
+const CATS = ["Scaffolding","Formwork","Concrete & masonry","Power tools","Earthmoving","Heavy equipment","Lumber & sheet goods","Safety gear","Other"];
+
+const I18N = {
+  am: {
+    brand: "ተዉሼ", navSee: "ዕቃዎችን ይመልከቱ", navPost: "ዕቃ ይለጥፉ", navSaved: "የተመረጡ", navMine: "የእኔ ዕቃዎች", mineTitle: "የለጠፉት ዕቃዎች", mineLead: "የለጠፏቸው ዕቃዎች እዚህ ይታያሉ። ተከራይቷል ወይም ይገኛል ብለው መቀየር ይችላሉ።", noMine: "እስካሁን ምንም ዕቃ አልለጠፉም።",
+    heroTitle: "የሚፈልጉትን ዕቃ ይከራዩ።", searchPh: "ፈልግ: ኤክስካቫተር፣ ግሬደር፣ ግራይንደር፣ ስካፎልድ…",
+    all: "ሁሉም", perDay: "በቀን", birr: "ብር", noPhoto: "ፎቶ የለም", call: "ይደውሉ",
+    available: "ይገኛል", rented: "ተከራይቷል", markRented: "እንደተከራየ ምልክት ያድርጉ", markAvailable: "እንደሚገኝ ምልክት ያድርጉ", remove: "ያስወግዱ",
+    save: "ለማስቀመጥ", saved: "ተቀምጧል", owner: "ባለቤት", back: "ተመለስ", signIn: "በGoogle ይግቡ", signOut: "ውጣ",
+    needSignin: "ለመለጠፍ፣ ለማስቀመጥ ወይም ለመደረግ በGoogle ይግቡ። ዕቃዎችን ሳይገቡ መመልከት ይችላሉ።", signinBtn: "በGoogle ይግቡ",
+    alertTitle: "ማንቂያ ያዘጋጁ", alertLead: "አንድ ቃል ያስገቡ። ያንን ዕቃ ሲለጠፍ ይነገርዎታል።", alertPh: "ለምሳሌ፡ ግሬደር", alertBtn: "ማንቂያ ጨምር", alertNone: "ገና ማንቂያ የለም።",
+    alertMatch: "አዲስ ዕቃ ከማንቂያዎ ጋር ተዛመደ:",
+    postTitle: "ዕቃ ለኪራይ ይለጥፉ", postLead: "እስከ 6 ፎቶዎች፣ መግለጫ፣ የቀን ዋጋ፣ ቦታ እና ስልክ ቁጥርዎን ያስገቡ። መለጠፍ ለጊዜው በነጻ ነው።",
+    lblPhotos: "ፎቶዎች (እስከ 6)", lblWhat: "ምን ለኪራይ ያቀርባሉ?", lblCat: "ምድብ", lblPrice: "ዋጋ በቀን (ብር)",
+    lblPlace: "የሚገኝበት ቦታ", lblPhone: "የሞባይል ስልክ ቁጥርዎ", lblDesc: "መግለጫ", publish: "ለጥፍ",
+    errTitle: "ምን ለኪራይ እንደሚያቀርቡ ይጻፉ።", errPrice: "ከ0 በላይ የቀን ዋጋ ያስገቡ።", errPlace: "ቦታ ያስገቡ።", errPhone: "ስልክ ቁጥር ያስገቡ።", errPhoto: "ቢያንስ አንድ ፎቶ ያስገቡ።", errBig: "ፎቶዎቹ ትልልቅ ናቸው። ጥቂት ይጨምሩ።", errSave: "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+    posted: "ተለጥፏል።", removed: "ተወግዷል።", savedMsg: "ተቀምጧል።", unsaved: "ከተመረጡት ተወግዷል።", offline: "ግንኙነቱን ያረጋግጡ እና እንደገና ይሞክሩ።",
+    savedTitle: "የተመረጡ ዕቃዎች", savedLead: "ያስቀመጧቸው ዕቃዎች እዚህ ይታያሉ።", none: "እስካሁን ምንም ዕቃ የለም።", noSaved: "ገና ምንም ዕቃ አልተመረጠም።",
+    since: "ከ", items: "ዕቃዎች", calls: "ጥሪዎች", rating: "ደረጃ", rateTitle: "ይህን ባለቤት ደረጃ ይስጡ", rateBtn: "ደረጃ ስጥ", rated: "ደረጃ ሰጥተዋል።", noRating: "ገና ደረጃ የለም።",
+    ownerItems: "የዚህ ባለቤት ዕቃዎች", pick: "ከ1 እስከ 5 ደረጃ ይምረጡ።", signInFirst: "መጀመሪያ በGoogle ይግቡ።",
+    foot: "ከመውሰድዎ በፊት ዕቃውን ይፈትሹ።"
+  },
+  en: {
+    brand: "Tewusha", navSee: "See materials", navPost: "Post materials", navSaved: "Saved", navMine: "My posts", mineTitle: "Materials you posted", mineLead: "Items you posted appear here. You can mark them rented or available.", noMine: "You haven't posted anything yet.",
+    heroTitle: "Rent the materials you need.", searchPh: "Search excavator, grader, grinder, scaffolding…",
+    all: "All", perDay: "per day", birr: "Birr", noPhoto: "No photo", call: "Call",
+    available: "Available", rented: "Rented", markRented: "Mark as rented", markAvailable: "Mark as available", remove: "Remove",
+    save: "Save", saved: "Saved", owner: "Owner", back: "Back", signIn: "Sign in with Google", signOut: "Sign out",
+    needSignin: "Sign in with Google to post, save items, or rate owners. You can browse without signing in.", signinBtn: "Sign in with Google",
+    alertTitle: "Set an alert", alertLead: "Type a word. You'll be told when a matching item is posted.", alertPh: "e.g. grader", alertBtn: "Add alert", alertNone: "No alerts yet.",
+    alertMatch: "New item matches your alert:",
+    postTitle: "Post materials for rent", postLead: "Add up to 6 photos, a description, price per day, location, and phone number. Posting is free for now.",
+    lblPhotos: "Photos (up to 6)", lblWhat: "What are you renting out?", lblCat: "Category", lblPrice: "Price per day (Birr)",
+    lblPlace: "Where it is", lblPhone: "Your phone number", lblDesc: "Description", publish: "Publish",
+    errTitle: "Add what you're renting out.", errPrice: "Enter a price above 0.", errPlace: "Add where it is.", errPhone: "Add a phone number.", errPhoto: "Add at least one photo.", errBig: "Photos are too large. Add fewer.", errSave: "Could not save. Try again.",
+    posted: "Posted.", removed: "Removed.", savedMsg: "Saved.", unsaved: "Removed from saved.", offline: "Check your connection and try again.",
+    savedTitle: "Saved items", savedLead: "Items you save appear here.", none: "Nothing posted yet.", noSaved: "You haven't saved anything yet.",
+    since: "Since", items: "Items", calls: "Calls", rating: "Rating", rateTitle: "Rate this owner", rateBtn: "Submit rating", rated: "Thanks for rating.", noRating: "No ratings yet.",
+    ownerItems: "This owner's items", pick: "Choose a rating from 1 to 5.", signInFirst: "Sign in with Google first.",
+    foot: "Check equipment before you take it."
+  }
+};
+const CAT_AM = { "Scaffolding":"ስካፎልድ","Formwork":"ቅርጽ ሰሪ","Concrete & masonry":"ኮንክሪት እና ጡብ","Power tools":"የኤሌክትሪክ መሣሪያዎች","Earthmoving":"የመሬት ሥራ","Heavy equipment":"ከባድ መሣሪያዎች","Lumber & sheet goods":"እንጨትና ሰሌዳ","Safety gear":"የደህንነት መሣሪያዎች","Other":"ሌላ" };
+
+// Firebase loads separately, so if it is blocked the page still shows its text.
+let auth = null, db = null, fb = {};
+try {
+  const [app, au, fs] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+  const fbApp = app.initializeApp(firebaseConfig);
+  auth = au.getAuth(fbApp);
+  db = fs.initializeFirestore(fbApp, { experimentalAutoDetectLongPolling: true });
+  fb = { ...au, ...fs };
+} catch (e) { console.warn("Firebase could not load", e); }
+
+let lang = "am";
+let user = null;
+let profile = { favs: [], alerts: [] };
+let posts = [];
+let ratings = [];
+let currentFilter = "All";
+let draftPhotos = [];
+let pendingStars = 0;
+let viewingOwner = null;
+let firstLoad = true;
+
+const $ = (s) => document.querySelector(s);
+const t = (k, v = {}) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const catLabel = (c) => (lang === "am" ? CAT_AM[c] : c) || c;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const digits = (s) => String(s).replace(/\D/g, "");
+const money = (n) => Number(n).toLocaleString("en-US") + " " + t("birr");
+const msOf = (ts) => (ts && ts.toMillis) ? ts.toMillis() : Date.now();
+
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3800);
+}
+
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  document.querySelectorAll("nav button[data-tab]").forEach(b => { b.textContent = t(b.dataset.i18n || "navSee"); });
+  const sel = $("#pCat"); const cur = sel.value || CATS[0];
+  sel.innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join("");
+  sel.value = cur;
+  $("#authBtn").textContent = user ? t("signOut") : t("signIn");
+  $("#whoami").textContent = user ? (user.displayName || user.email || "") : "";
+  renderAll();
+}
+
+function renderAll() { renderCats(); renderPosts(); renderAlerts(); renderSaved(); renderMine(); renderForm(); }
+
+function renderMine() {
+  const list = user ? posts.filter(p => p.ownerUid === user.uid) : [];
+  $("#mineList").innerHTML = list.length ? list.map(card).join("") : `<p>${user ? t("noMine") : t("signInFirst")}</p>`;
+}
+
+function renderForm() {
+  document.querySelectorAll('nav button[data-tab="saved"], nav button[data-tab="mine"]').forEach(b => b.classList.toggle("hidden", !user));
+  $("#needSignin").classList.toggle("hidden", !!user);
+  $("#postForm").classList.toggle("hidden", !user);
+}
+
+let currentTab = "browse";
+function showTab(name) {
+  if ((name === "saved" || name === "mine") && !user) { toast(t("signInFirst")); name = "browse"; }
+  currentTab = name;
+  ["browse","post","saved","mine","profile"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== name));
+  document.querySelectorAll("nav button[data-tab]").forEach(b => {
+    if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  window.scrollTo({ top: 0 });
+}
+
+function renderCats() {
+  $("#cats").innerHTML = ["All", ...CATS].map(c =>
+    `<button class="chip" aria-pressed="${c === currentFilter}" data-cat="${esc(c)}">${esc(c === "All" ? t("all") : catLabel(c))}</button>`).join("");
+}
+
+function card(p) {
+  const isFav = profile.favs.includes(p.id);
+  const mine = user && p.ownerUid === user.uid;
+  const photo = p.photos && p.photos.length ? `<img src="${p.photos[0]}" alt="${esc(p.title)}">` : `<div class="nophoto">${t("noPhoto")}</div>`;
+  return `<article class="post ${p.rented ? "rented" : ""}">
+    <div class="photo">${photo}</div>
+    <div>
+      <div class="top"><h3 class="display">${esc(p.title)}</h3><div class="price">${money(p.price)} <small>${t("perDay")}</small></div></div>
+      <div class="row" style="margin:6px 0">
+        <span class="status ${p.rented ? "no" : "ok"}">${p.rented ? t("rented") : t("available")}</span>
+        <span class="tag">${esc(catLabel(p.cat))}</span>
+        <span class="tag">${esc(p.place)}</span>
+      </div>
+      ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+      <div class="row" style="margin-top:6px">
+        <span>${t("owner")}:</span>
+        <button class="owner" data-owner="${esc(p.ownerUid)}" data-name="${esc(p.ownerName)}">${esc(p.ownerName)}</button>
+      </div>
+      <div class="acts">
+        <a class="btn small" href="tel:${digits(p.phone)}" data-call="${p.id}">${t("call")} ${esc(p.phone)}</a>
+        <button class="btn small heart" data-fav="${p.id}" aria-pressed="${isFav}">${isFav ? t("saved") : t("save")}</button>
+        ${mine ? `<button class="btn small ghost" data-toggle="${p.id}">${p.rented ? t("markAvailable") : t("markRented")}</button>
+        <button class="btn small ghost" data-remove="${p.id}">${t("remove")}</button>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderPosts() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = posts.filter(p =>
+    (currentFilter === "All" || p.cat === currentFilter) &&
+    (!q || (p.title + " " + p.cat + " " + p.place + " " + p.ownerName + " " + (p.desc || "")).toLowerCase().includes(q)));
+  $("#resultMeta").textContent = list.length ? list.length + " " + (lang === "am" ? "" : "items") : "";
+  $("#ledger").innerHTML = list.length ? list.map(card).join("") : `<p>${t("none")}</p>`;
+}
+
+function renderSaved() {
+  const list = posts.filter(p => profile.favs.includes(p.id));
+  $("#savedList").innerHTML = !user ? `<p>${t("signInFirst")}</p>` : list.length ? list.map(card).join("") : `<p>${t("noSaved")}</p>`;
+}
+
+function renderAlerts() {
+  $("#alertTags").innerHTML = profile.alerts.length
+    ? profile.alerts.map(w => `<span class="tag">${esc(w)} <button class="owner" data-alert-del="${esc(w)}" aria-label="${esc(w)}">×</button></span>`).join("")
+    : `<span class="lead">${t("alertNone")}</span>`;
+}
+
+function showProfile(ownerUid, ownerName) {
+  viewingOwner = ownerUid;
+  const list = posts.filter(p => p.ownerUid === ownerUid);
+  const mine = ratings.filter(r => r.ownerUid === ownerUid);
+  const avg = mine.length ? (mine.reduce((a, r) => a + r.stars, 0) / mine.length).toFixed(1) : null;
+  const since = list.length ? Math.min(...list.map(p => p.createdMs)) : Date.now();
+  const calls = list.reduce((a, p) => a + (p.calls || 0), 0);
+  const alreadyRated = user && mine.some(r => r.byUid === user.uid);
+  const canRate = user && user.uid !== ownerUid && !alreadyRated;
+  $("#profileBox").innerHTML = `
+    <h2 class="display">${esc(ownerName)}</h2>
+    <p class="lead">${t("since")} ${new Date(since).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { month: "short", year: "numeric" })} · ${t("rating")}: ${avg ? avg + " / 5" : t("noRating")}</p>
+    <div class="stats">
+      <div class="stat"><b>${list.length}</b>${t("items")}</div>
+      <div class="stat"><b>${calls}</b>${t("calls")}</div>
+      <div class="stat"><b>${mine.length}</b>${t("rating")}</div>
+    </div>
+    <h3 class="display" style="font-size:28px">${t("ownerItems")}</h3>
+    <div class="ledger">${list.map(card).join("") || `<p>${t("none")}</p>`}</div>
+    <h3 class="display" style="font-size:28px; margin-top:24px">${t("rateTitle")}</h3>
+    ${canRate ? `<div class="stars">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" aria-label="${n}" aria-pressed="false">★</button>`).join("")}</div>
+      <div class="field"><textarea id="rateText" maxlength="200"></textarea></div>
+      <button class="btn" type="button" data-rate="${esc(ownerUid)}" data-name="${esc(ownerName)}">${t("rateBtn")}</button>`
+      : `<p>${user ? t("rated") : t("signInFirst")}</p>`}`;
+  pendingStars = 0;
+  showTab("profile");
+}
+
+// Photos: shrink so each post fits in the free database.
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, 480 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.5));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+function renderDraft() {
+  $("#pPreviews").innerHTML = draftPhotos.map(s => `<div class="pv"><img src="${s}" alt=""></div>`).join("");
+}
+$("#pPhotos").addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files).filter(f => f.type.startsWith("image/"));
+  e.target.value = "";
+  const room = MAX_PHOTOS - draftPhotos.length;
+  for (const f of files.slice(0, Math.max(0, room))) {
+    try { draftPhotos.push(await shrink(f)); } catch {}
+  }
+  renderDraft();
+});
+
+$("#postForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("#postErr"); err.textContent = "";
+  if (!user) { err.textContent = t("signInFirst"); return; }
+  err.textContent = lang === "am" ? "እየለጠፈ ነው…" : "Publishing…";
+  const title = $("#pTitle").value.trim();
+  const price = parseInt($("#pPrice").value, 10);
+  const place = $("#pPlace").value.trim();
+  const phone = $("#pPhone").value.trim();
+  if (!title) { err.textContent = t("errTitle"); return; }
+  if (!(price > 0)) { err.textContent = t("errPrice"); return; }
+  if (!place) { err.textContent = t("errPlace"); return; }
+  if (digits(phone).length < 7) { err.textContent = t("errPhone"); return; }
+  if (!db) { err.textContent = t("offline"); return; }
+  const data = {
+    ownerUid: user.uid, ownerName: user.displayName || user.email || "Owner",
+    title, cat: $("#pCat").value, price, place, phone, desc: $("#pDesc").value.trim(),
+    photos: draftPhotos.slice(), rented: false, calls: 0, createdAt: fb.serverTimestamp()
+  };
+  if (JSON.stringify(data.photos).length > 900000) { err.textContent = t("errBig"); return; }
+  try {
+    const idToken = await user.getIdToken();
+    const res = await fetch("/.netlify/functions/save-post", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+      body: JSON.stringify({ post: { title, cat: data.cat, price, place, phone, desc: data.desc, photos: data.photos } })
+    });
+    if (!res.ok) throw { code: "server-" + res.status };
+  } catch (ex) {
+    err.textContent = t("errSave") + " (" + (ex.code || ex.message || "error") + ")";
+    return;
+  }
+  err.textContent = "";
+  e.target.reset(); draftPhotos = []; renderDraft();
+  toast(t("posted")); showTab("browse");
+});
+
+$("#diagBtn").addEventListener("click", async () => {
+  const err = $("#postErr");
+  if (!user) { err.textContent = t("signInFirst"); return; }
+  if (!db) { err.textContent = "Database did not load. Reload the page."; return; }
+  err.textContent = "Testing…";
+  const started = Date.now();
+  const secs = () => ((Date.now() - started) / 1000).toFixed(1);
+  try {
+    await Promise.race([
+      fb.setDoc(fb.doc(db, "diagnostics", user.uid), { t: fb.serverTimestamp() }),
+      new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), 20000))
+    ]);
+    err.textContent = "OK: connected and saved in " + secs() + "s";
+  } catch (ex) {
+    err.textContent = "Failed: " + (ex.code || ex.message || "error") + " after " + secs() + "s";
+  }
+});
+
+$("#alertAdd").addEventListener("click", async () => {
+  const w = $("#alertWord").value.trim();
+  if (!w) return;
+  if (!user || !db) { toast(t("signInFirst")); return; }
+  await fb.setDoc(fb.doc(db, "users", user.uid), { alerts: fb.arrayUnion(w) }, { merge: true });
+  $("#alertWord").value = "";
+});
+
+document.addEventListener("click", async (e) => {
+  const lb = e.target.closest("[data-lang]");
+  if (lb) { lang = lb.dataset.lang; applyStatic(); return; }
+  const nb = e.target.closest("nav button[data-tab]");
+  if (nb) { showTab(nb.dataset.tab); return; }
+  const ch = e.target.closest(".chip[data-cat]");
+  if (ch) { currentFilter = ch.dataset.cat; renderAll(); return; }
+  const ow = e.target.closest("[data-owner]");
+  if (ow) { showProfile(ow.dataset.owner, ow.dataset.name); return; }
+  const cl = e.target.closest("[data-call]");
+  if (cl && db) { try { await fb.updateDoc(fb.doc(db, "posts", cl.dataset.call), { calls: fb.increment(1) }); } catch {} return; }
+  const fv = e.target.closest("[data-fav]");
+  if (fv) {
+    if (!user || !db) { toast(t("signInFirst")); return; }
+    const id = fv.dataset.fav;
+    const isFav = profile.favs.includes(id);
+    await fb.setDoc(fb.doc(db, "users", user.uid), { favs: isFav ? fb.arrayRemove(id) : fb.arrayUnion(id) }, { merge: true });
+    toast(isFav ? t("unsaved") : t("savedMsg"));
+    return;
+  }
+  const tg = e.target.closest("[data-toggle]");
+  if (tg && db) {
+    const p = posts.find(x => x.id === tg.dataset.toggle);
+    if (p) await fb.updateDoc(fb.doc(db, "posts", p.id), { rented: !p.rented });
+    return;
+  }
+  const rm = e.target.closest("[data-remove]");
+  if (rm && db) {
+    await fb.deleteDoc(fb.doc(db, "posts", rm.dataset.remove));
+    toast(t("removed")); return;
+  }
+  const al = e.target.closest("[data-alert-del]");
+  if (al && user && db) {
+    await fb.setDoc(fb.doc(db, "users", user.uid), { alerts: fb.arrayRemove(al.dataset.alertDel) }, { merge: true });
+    return;
+  }
+  const st = e.target.closest("[data-star]");
+  if (st) {
+    pendingStars = Number(st.dataset.star);
+    document.querySelectorAll("[data-star]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.star) <= pendingStars)));
+    return;
+  }
+  const rt = e.target.closest("[data-rate]");
+  if (rt) {
+    if (!user || !db) { toast(t("signInFirst")); return; }
+    if (!pendingStars) { toast(t("pick")); return; }
+    try {
+      await fb.addDoc(fb.collection(db, "ratings"), {
+        ownerUid: rt.dataset.rate, ownerName: rt.dataset.name, stars: pendingStars,
+        text: ($("#rateText")?.value || "").trim(), byUid: user.uid, createdAt: fb.serverTimestamp()
+      });
+      toast(t("rated"));
+    } catch { toast(t("errSave")); }
+    return;
+  }
+  if (e.target.closest("#backBtn")) { showTab("browse"); return; }
+  if (e.target.closest("#authBtn")) {
+    if (!auth) { toast(t("offline")); return; }
+    if (user) { await fb.signOut(auth); toast(t("signOut")); }
+    else { try { await fb.signInWithRedirect(auth, new fb.GoogleAuthProvider()); } catch {} }
+    return;
+  }
+  if (e.target.closest("#signinBtn2")) {
+    if (!auth) { toast(t("offline")); return; }
+    try { await fb.signInWithRedirect(auth, new fb.GoogleAuthProvider()); } catch {}
+  }
+});
+
+$("#q").addEventListener("input", renderPosts);
+
+// Live data: posts and ratings for everyone, and your own saved items and alerts when signed in.
+if (auth && db) {
+  fb.onAuthStateChanged(auth, (u) => {
+    user = u;
+    if (u) {
+      fb.onSnapshot(fb.doc(db, "users", u.uid), (snap) => {
+        const d = snap.data() || {};
+        profile = { favs: d.favs || [], alerts: d.alerts || [] };
+        renderAll();
+      });
+    } else {
+      profile = { favs: [], alerts: [] };
+    }
+    if (!u && (currentTab === "saved" || currentTab === "mine")) showTab("browse");
+    if (!u && (currentTab === "saved" || currentTab === "mine")) showTab("browse");
+    applyStatic();
+  });
+  fb.onSnapshot(fb.query(fb.collection(db, "posts"), fb.orderBy("createdAt", "desc")), (snap) => {
+    const newOnes = [];
+    snap.docChanges().forEach(c => { if (c.type === "added" && !firstLoad) newOnes.push({ id: c.doc.id, ...c.doc.data() }); });
+    posts = snap.docs.map(d => ({ id: d.id, ...d.data(), createdMs: msOf(d.data().createdAt) }));
+    newOnes.forEach(p => {
+      profile.alerts.forEach(w => { if ((p.title + " " + p.cat).toLowerCase().includes(w.toLowerCase())) toast(t("alertMatch") + " " + p.title); });
+    });
+    firstLoad = false;
+    renderAll();
+  }, () => toast(t("offline")));
+  fb.onSnapshot(fb.collection(db, "ratings"), (snap) => {
+    ratings = snap.docs.map(d => d.data());
+    if (viewingOwner && !$("#tab-profile").classList.contains("hidden")) {
+      const p = posts.find(x => x.ownerUid === viewingOwner);
+      showProfile(viewingOwner, p ? p.ownerName : "");
+    }
+  });
+} else {
+  $("#ledger").innerHTML = `<p>${t("offline")}</p>`;
+  applyStatic();
+}
+
+renderCats();
+applyStatic();
+</script>
+</body>
+</html>

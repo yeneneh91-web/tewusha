@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tewusha: Build without buying</title>
+<meta name="description" content="Rent scaffolding, formwork, and tools from people near you. Or post your own equipment.">
+<style>
+  :root { --ink:#101318; --paper:#F4F1EA; --tape:#FFC400; --steel:#7FA9C2; --mute:#B7BEC8; color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ink); color:var(--paper); font:18px/1.55 "Segoe UI","Noto Sans Ethiopic","Nyala",system-ui,sans-serif; overflow-x:hidden; min-height:100vh; display:flex; flex-direction:column; }
+  .display { font-family:"Barlow Condensed","Arial Narrow","Noto Sans Ethiopic",sans-serif; font-weight:800; text-transform:uppercase; line-height:.92; margin:0; letter-spacing:-.01em; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--tape); outline-offset:3px; }
+  .skip { position:absolute; left:-999px; top:8px; background:var(--tape); color:var(--ink); padding:8px 12px; border-radius:4px; z-index:20; }
+  .skip:focus { left:8px; }
+
+  .hazard { height:14px; background:repeating-linear-gradient(-45deg,var(--tape) 0 22px,var(--ink) 22px 44px); }
+
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:20px 28px; flex-wrap:wrap; }
+  .brand { font-size:34px; display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .brand i { width:16px; height:34px; background:var(--tape); display:inline-block; }
+  .langs { display:flex; border:2px solid var(--paper); border-radius:6px; overflow:hidden; }
+  .langs button { border:0; background:none; color:var(--paper); padding:9px 14px; cursor:pointer; font:inherit; font-size:15px; min-height:42px; font-weight:600; }
+  .langs button[aria-pressed="true"] { background:var(--tape); color:var(--ink); }
+
+  .hero { position:relative; flex:1; display:flex; flex-direction:column; justify-content:center; padding:40px 28px 56px; max-width:1200px; width:100%; margin:0 auto; }
+  .hero::before { content:""; position:absolute; inset:0; background:
+      radial-gradient(circle at 85% 20%, rgba(255,196,0,.22), transparent 42%),
+      radial-gradient(circle at 10% 90%, rgba(127,169,194,.18), transparent 40%); pointer-events:none; }
+  .kicker { display:inline-block; background:var(--tape); color:var(--ink); font-weight:800; padding:6px 14px; font-size:15px; letter-spacing:.06em; text-transform:uppercase; align-self:flex-start; }
+  h1 { font-size:clamp(72px,16vw,190px); margin-top:20px; }
+  h1 em { font-style:normal; color:var(--tape); }
+  .lede { font-size:clamp(20px,2.4vw,26px); color:var(--mute); max-width:30ch; margin:22px 0 34px; }
+  .ctas { display:flex; gap:14px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; min-height:58px; padding:14px 30px; border-radius:4px; background:var(--tape); color:var(--ink); text-decoration:none; font-weight:800; font-size:20px; text-transform:uppercase; letter-spacing:.02em; border:3px solid var(--tape); }
+  .btn.ghost { background:transparent; color:var(--paper); border-color:var(--paper); }
+  .btn:hover { transform:translateY(-2px); }
+
+  .marquee { background:var(--tape); color:var(--ink); overflow:hidden; white-space:nowrap; padding:14px 0; border-top:3px solid var(--ink); border-bottom:3px solid var(--ink); }
+  .track { display:inline-block; animation:slide 26s linear infinite; font-family:"Barlow Condensed","Noto Sans Ethiopic",sans-serif; font-weight:800; text-transform:uppercase; font-size:30px; }
+  .track span { margin-right:36px; }
+  @keyframes slide { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+  .points { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-bottom:2px solid var(--paper); max-width:1200px; width:100%; margin:0 auto; }
+  .points div { padding:26px 28px; border-left:2px solid var(--paper); }
+  .points div:first-child { border-left:0; }
+  .points h2 { font-size:34px; color:var(--tape); }
+  .points p { margin:6px 0 0; color:var(--mute); }
+
+  footer { text-align:center; padding:26px; color:var(--mute); font-size:14px; }
+
+  .bgart { position:fixed; right:-80px; bottom:-60px; width:min(620px,90vw); opacity:.09; pointer-events:none; color:var(--paper); z-index:-1; }
+
+  @media (max-width:760px) { .points { grid-template-columns:1fr; } .points div { border-left:0; border-top:2px solid var(--paper); } .points div:first-child { border-top:0; } }
+  @media (prefers-reduced-motion:reduce) { .track { animation:none; } .btn:hover { transform:none; } }
+
+  .brand i.logo { width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; background:var(--tape); color:var(--ink); font-family:"Barlow Condensed","Arial Narrow",sans-serif; font-weight:800; font-size:30px; border-radius:6px; font-style:normal; flex:0 0 auto; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+<div class="hazard" aria-hidden="true"></div>
+
+<header>
+  <a class="brand display" href="#" aria-label="Tewusha home"><i class="logo" aria-hidden="true">T</i><span data-i18n="brand">Tewusha</span></a>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="am" aria-pressed="true">አማርኛ</button>
+    <button data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main id="content">
+  <div class="hero">
+    <span class="kicker" data-i18n="kicker"></span>
+    <h1 class="display" data-i18n-html="title"></h1>
+    <p class="lede" data-i18n="lede"></p>
+    <div class="ctas">
+      <a class="btn" href="login.html" data-i18n="cta1"></a>
+      <a class="btn ghost" href="login.html" data-i18n="cta2"></a>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+
+  <div class="points">
+    <div><h2 class="display" data-i18n="p1h"></h2><p data-i18n="p1p"></p></div>
+    <div><h2 class="display" data-i18n="p2h"></h2><p data-i18n="p2p"></p></div>
+    <div><h2 class="display" data-i18n="p3h"></h2><p data-i18n="p3p"></p></div>
+  </div>
+</main>
+
+<footer data-i18n="foot"></footer>
+
+<svg class="bgart" viewBox="0 0 520 520" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+  <rect x="20" y="30" width="96" height="40"/><rect x="118" y="30" width="96" height="40"/><rect x="216" y="30" width="96" height="40"/>
+  <rect x="68" y="72" width="96" height="40"/><rect x="166" y="72" width="96" height="40"/>
+  <rect x="300" y="36" width="200" height="40" transform="rotate(-10 400 56)"/>
+  <path d="M40 260 Q80 200 120 260 T200 260" stroke-width="8"/>
+  <path d="M300 260 L400 230 L420 262 L318 292 Z"/><line x1="420" y1="262" x2="470" y2="276"/>
+  <rect x="40" y="390" width="180" height="32" rx="4"/><circle cx="130" cy="406" r="8"/>
+  <path d="M330 440 A60 60 0 0 1 450 440 Z"/><rect x="316" y="440" width="148" height="12" rx="4"/>
+</svg>
+
+<script>
+(() => {
+  const C = {
+    en: {
+      items: ["Excavator","Grader","Grinder","Bulldozer","Scaffolding","Formwork","Rebar","Compactor","Jackhammer","Concrete mixer","Welder","Generator","Roller","Wheelbarrow","Planks","Power tools"],
+      brand: "Tewusha", kicker: "Rent. Don't buy.",
+      title: 'Build <em>more.</em><br>Buy <em>less.</em>',
+      lede: "Scaffolding, formwork, and tools from people near you. See photos, call the owner, and get back to work.",
+      cta1: "Find materials", cta2: "Post materials",
+      p1h: "See photos", p1p: "Check the real condition before you call.",
+      p2h: "Call the owner", p2p: "Talk directly to the person who has the item.",
+      p3h: "Stay local", p3p: "Find what is near your job site.",
+      foot: "Check equipment before you take it."
+    },
+    am: {
+      items: ["ኤክስካቫተር","ግሬደር","ግራይንደር","ቡልዶዘር","ስካፎልድ","ፎርምወርክ","ብረት ዘንግ","ኮምፓክተር","ጃክሃመር","ኮንክሪት ማደባለቂያ","ዌልደር","ጀነሬተር","ሮለር","ዊልባሮው","ፕላንክ","የኤሌክትሪክ መሣሪያዎች"],
+      brand: "ተዉሼ", kicker: "ይከራዩ። አይግዙ።",
+      title: 'የበለጠ <em>ይገንቡ።</em><br>ያነሰ <em>ይግዙ።</em>',
+      lede: "ስካፎልድ፣ ቅርጽ ሰሪ እና መሣሪያዎች ከአካባቢዎ ካሉ ሰዎች። ፎቶ ይመልከቱ፣ ባለቤቱን ይደውሉ፣ ወደ ሥራ ይመለሱ።",
+      cta1: "ዕቃ ይፈልጉ", cta2: "ዕቃ ይለጥፉ",
+      p1h: "ፎቶ ይመልከቱ", p1p: "ከመደወልዎ በፊት እውነተኛውን ሁኔታ ይመልከቱ።",
+      p2h: "ባለቤቱን ይደውሉ", p2p: "ዕቃውን ካለው ሰው ጋር በቀጥታ ይነጋገሩ።",
+      p3h: "በአካባቢዎ", p3p: "ለሥራ ቦታዎ ቅርብ የሆነውን ዕቃ ያግኙ።",
+      foot: "ከመውሰድዎ በፊት ዕቃውን ይፈትሹ።"
+    }
+  };
+  let lang = "am";
+  function apply() {
+    document.documentElement.lang = lang;
+    const items = C[lang].items;
+    document.getElementById("track").innerHTML = [...items, ...items].map(x => `<span>${x}</span>`).join("");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = C[lang][el.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = C[lang][el.dataset.i18nHtml]; });
+    document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (b) { lang = b.dataset.lang; apply(); }
+  });
+  apply();
+})();
+</script>
+</body>
+</html>
